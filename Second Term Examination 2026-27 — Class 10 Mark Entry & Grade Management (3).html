@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Second Term Examination 2026-27 — Class 10 Mark Entry & Grade Management</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- jsPDF & jsPDF-AutoTable for Direct Landscape PDF Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Malayalam', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .ml {
+      font-family: 'Noto Sans Malayalam', 'Inter', sans-serif;
+    }
+    /* Hide number input arrows for cleaner spreadsheet appearance */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+    /* Custom scrollbar for horizontal spreadsheet */
+    .table-scroll::-webkit-scrollbar {
+      height: 10px;
+      width: 10px;
+    }
+    .table-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 6px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 6px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* Sticky shadow divider */
+    .sticky-shadow {
+      box-shadow: 4px 0 8px -4px rgba(15, 23, 42, 0.12);
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #fff !important;
+      }
+      .table-scroll {
+        overflow: visible !important;
+        max-height: none !important;
+      }
+      table {
+        font-size: 10px !important;
+      }
+      input.mark-input {
+        border: none !important;
+        background: transparent !important;
+        padding: 0 !important;
+        width: auto !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header Banner -->
+  <header class="bg-gradient-to-r from-indigo-900 via-indigo-800 to-slate-900 text-white shadow-md no-print">
+    <div class="max-w-[1600px] mx-auto px-4 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider bg-amber-400 text-slate-950 rounded-full">
+            SSLC 2026–27
+          </span>
+          <span id="saveStatusBadge" class="px-2.5 py-0.5 text-xs font-medium bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 rounded-full flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="saveStatusText">Auto-Saved (ഓട്ടോ സേവ്)</span>
+          </span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight mt-1">
+          Second Term Examination 2026–27 — Class 10 Mark Entry &amp; Grade Management
+        </h1>
+        <p class="text-xs sm:text-sm text-indigo-200 ml mt-0.5">
+          രണ്ടാം ടേം പരീക്ഷ 2026-27 • ക്ലാസ് 10 (182 വിദ്യാർത്ഥികൾ • 10 വിഷയങ്ങൾ • ആകെ 520 മാർക്ക്)
+        </p>
+      </div>
+
+      <!-- Quick Action Toolbar -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="openGradingModal()" class="px-3 py-2 text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-xl transition flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span>Grading Chart (Std 9 &amp; 10)</span>
+        </button>
+
+        <button onclick="openConfirmModal('sample')" class="px-3 py-2 text-xs sm:text-sm font-semibold bg-amber-400 hover:bg-amber-300 text-slate-950 rounded-xl transition flex items-center gap-1.5 shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          <span>Load Sample Marks</span>
+        </button>
+
+        <button id="exportPdfBtn" onclick="exportPDF()" class="px-3.5 py-2 text-xs sm:text-sm font-bold bg-rose-500 hover:bg-rose-400 text-white rounded-xl transition flex items-center gap-1.5 shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11v6m0 0l-2-2m2 2l2-2"/></svg>
+          <span>Export PDF</span>
+        </button>
+
+        <button onclick="window.print()" class="px-3 py-2 text-xs sm:text-sm font-semibold bg-slate-700 hover:bg-slate-600 text-white rounded-xl transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+          <span>Print</span>
+        </button>
+
+        <button onclick="openConfirmModal('clear')" class="px-3 py-2 text-xs sm:text-sm font-semibold bg-rose-600/90 hover:bg-rose-500 text-white rounded-xl transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          <span>Reset</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-4 py-4 space-y-4">
+
+    <!-- Filter, View Mode & Sorting Controls Card -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-4 no-print">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+        
+        <!-- 1. Class Division Filter -->
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+          <label for="divisionFilter" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+            Class Division <span class="ml font-normal text-slate-500">(ഡിവിഷൻ)</span>
+          </label>
+          <select id="divisionFilter" onchange="handleFilterChange()" class="w-full px-3 py-2 text-sm font-semibold bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+            <option value="ALL">All Divisions — എല്ലാം (182)</option>
+            <option value="10 A 2026-2027">10 A 2026-2027 (45)</option>
+            <option value="10 B 2026-2027">10 B 2026-2027 (46)</option>
+            <option value="10 C 2026-2027">10 C 2026-2027 (46)</option>
+            <option value="10 D 2026-2027">10 D 2026-2027 (45)</option>
+          </select>
+        </div>
+
+        <!-- 2. Subject View Mode (All Subjects vs Single Subject) -->
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+          <label for="subjectModeSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+            Subject View <span class="ml font-normal text-slate-500">(വിഷയം തിരഞ്ഞെടുക്കുക)</span>
+          </label>
+          <select id="subjectModeSelect" onchange="handleSubjectModeChange()" class="w-full px-3 py-2 text-sm font-semibold bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+            <option value="ALL">All Subjects (എല്ലാ വിഷയങ്ങളും — 10)</option>
+            <option value="firstLang">First Language (Max: 40)</option>
+            <option value="mal2">Mal-II (Max: 40)</option>
+            <option value="english">English (Max: 80)</option>
+            <option value="hindi">Hindi (Max: 40)</option>
+            <option value="maths">Mathematics (Max: 80)</option>
+            <option value="ss">Social Science (Max: 80)</option>
+            <option value="physics">Physics (Max: 40)</option>
+            <option value="chemistry">Chemistry (Max: 40)</option>
+            <option value="biology">Biology (Max: 40)</option>
+            <option value="it">IT (Max: 40)</option>
+          </select>
+        </div>
+
+        <!-- 3. Sorting Controls -->
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+          <label for="sortBySelect" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+            Sort By <span class="ml font-normal text-slate-500">(സോർട്ടിങ്)</span>
+          </label>
+          <div class="flex gap-2">
+            <select id="sortBySelect" onchange="renderTable()" class="flex-1 px-3 py-2 text-sm font-semibold bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+              <option value="name">Name (A–Z) / Default</option>
+              <option value="adm">Admission No</option>
+              <option value="div">Class Division</option>
+              <option value="total">Total Marks (/520)</option>
+              <option value="totalGrade">Total Grade</option>
+              <optgroup label="Sort by Subject Marks">
+                <option value="firstLang">First Language (40)</option>
+                <option value="mal2">Mal-II (40)</option>
+                <option value="english">English (80)</option>
+                <option value="hindi">Hindi (40)</option>
+                <option value="maths">Mathematics (80)</option>
+                <option value="ss">Social Science (80)</option>
+                <option value="physics">Physics (40)</option>
+                <option value="chemistry">Chemistry (40)</option>
+                <option value="biology">Biology (40)</option>
+                <option value="it">IT (40)</option>
+              </optgroup>
+            </select>
+            <button id="sortDirBtn" onclick="toggleSortDir()" title="Toggle Ascending / Descending" class="px-3 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-xl font-bold text-xs flex items-center gap-1 transition">
+              <span id="sortDirIcon">↑</span>
+              <span id="sortDirText">ASC</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4. Search Box -->
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+          <label for="searchInput" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+            Search Student <span class="ml font-normal text-slate-500">(പേര് / അഡ്മിഷൻ നമ്പർ)</span>
+          </label>
+          <div class="relative">
+            <input id="searchInput" type="text" oninput="renderTable()" placeholder="Type name or Adm No..." class="w-full pl-9 pr-8 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" />
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2.5 top-2 text-slate-400 hover:text-slate-600 text-sm font-bold">✕</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Division Pills & Keyboard Tip -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+        <div class="flex flex-wrap items-center gap-1.5" id="quickDivPills">
+          <span class="font-semibold text-slate-500 mr-1">Quick Filter:</span>
+          <button onclick="setDivision('ALL')" data-div="ALL" class="div-pill px-2.5 py-1 rounded-lg font-semibold bg-indigo-600 text-white transition">All (182)</button>
+          <button onclick="setDivision('10 A 2026-2027')" data-div="10 A 2026-2027" class="div-pill px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">10 A (45)</button>
+          <button onclick="setDivision('10 B 2026-2027')" data-div="10 B 2026-2027" class="div-pill px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">10 B (46)</button>
+          <button onclick="setDivision('10 C 2026-2027')" data-div="10 C 2026-2027" class="div-pill px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">10 C (46)</button>
+          <button onclick="setDivision('10 D 2026-2027')" data-div="10 D 2026-2027" class="div-pill px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">10 D (45)</button>
+        </div>
+
+        <div class="text-slate-500 flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-1 bg-slate-100 px-2 py-0.5 rounded-md font-medium">
+            <kbd class="font-mono text-[11px] font-bold text-slate-700">Enter / ↓</kbd> Next Student
+          </span>
+          <span class="inline-flex items-center gap-1 bg-slate-100 px-2 py-0.5 rounded-md font-medium">
+            <kbd class="font-mono text-[11px] font-bold text-slate-700">AB</kbd> Absent
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Summary Dashboard Strip -->
+    <section id="summaryDashboard" class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <!-- KPI Cards -->
+      <div class="lg:col-span-5 grid grid-cols-3 gap-2.5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Students Shown</div>
+          <div class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5" id="statStudents">182</div>
+          <div class="text-[11px] text-slate-500 mt-0.5" id="statCompleted">0 with marks</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500" id="statAvgLabel">Avg Total (/520)</div>
+          <div class="text-xl sm:text-2xl font-extrabold text-indigo-700 mt-0.5" id="statAvg">—</div>
+          <div class="text-[11px] text-slate-500 mt-0.5" id="statAvgPct">0.0% average</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500" id="statHighLabel">Highest Total</div>
+          <div class="text-xl sm:text-2xl font-extrabold text-emerald-600 mt-0.5" id="statHigh">—</div>
+          <div class="text-[11px] text-slate-500 truncate mt-0.5" id="statTopStudent">No marks entered</div>
+        </div>
+      </div>
+
+      <!-- Grade Distribution Pills -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-3 shadow-sm flex flex-col justify-center">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-600" id="gradeDistTitle">
+            Overall Total Grade Distribution (ആകെ ഗ്രേഡ് വിവരങ്ങൾ)
+          </span>
+          <span class="text-[11px] text-slate-400">Std 9 &amp; 10 Scale</span>
+        </div>
+        <div id="gradeDistContainer" class="grid grid-cols-5 sm:grid-cols-9 gap-1.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Mark Entry & Grade Spreadsheet Table -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="table-scroll overflow-x-auto max-h-[68vh]">
+        <table class="w-full border-collapse text-left text-sm" id="marksTable">
+          <thead id="tableHead" class="bg-slate-900 text-white sticky top-0 z-30 select-none">
+            <!-- Populated dynamically -->
+          </thead>
+          <tbody id="tableBody" class="divide-y divide-slate-200">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+      <!-- Empty Search State -->
+      <div id="emptyState" class="hidden py-12 px-4 text-center">
+        <div class="text-slate-400 text-lg font-bold">No matching students found</div>
+        <p class="text-slate-500 text-sm mt-1">Try clearing the search box or switching to "All Divisions".</p>
+        <button onclick="resetFilters()" class="mt-3 px-4 py-2 bg-indigo-600 text-white text-xs font-bold rounded-xl hover:bg-indigo-700 transition">
+          Reset Filters
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 pointer-events-none">
+    <span id="toastIcon" class="text-emerald-400 font-bold">✓</span>
+    <span id="toastMsg">Saved</span>
+  </div>
+
+  <!-- Grading Chart Reference Modal (Exact Std 9 & 10 Chart from Uploaded Image) -->
+  <div id="gradingModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-4xl w-full shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="bg-indigo-900 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-extrabold">GRADING CHART (Std. 9 &amp; 10)</h2>
+          <p class="text-xs text-indigo-200">Exact mark ranges &amp; percentage thresholds applied in this application</p>
+        </div>
+        <button onclick="closeGradingModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div class="p-4 overflow-auto">
+        <table class="w-full text-center border-collapse border border-slate-300 text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-amber-300 text-slate-950 font-extrabold">
+              <th class="border border-slate-300 px-3 py-2">Grade</th>
+              <th class="border border-slate-300 px-3 py-2">% (Total Grade)</th>
+              <th class="border border-slate-300 px-3 py-2 bg-sky-100">Max 40 Subjects</th>
+              <th class="border border-slate-300 px-3 py-2 bg-cyan-100">Max 80 Subjects</th>
+              <th class="border border-slate-300 px-3 py-2 bg-emerald-100">Grand Total (520)</th>
+            </tr>
+          </thead>
+          <tbody class="font-semibold">
+            <tr><td class="border border-slate-300 py-2 bg-emerald-50 text-emerald-800 font-extrabold">A+</td><td class="border border-slate-300 py-2">Above 90%</td><td class="border border-slate-300 py-2 bg-sky-50/50">36 – 40</td><td class="border border-slate-300 py-2 bg-cyan-50/50">72 – 80</td><td class="border border-slate-300 py-2 bg-emerald-50/50">468 – 520</td></tr>
+            <tr><td class="border border-slate-300 py-2 bg-teal-50 text-teal-800 font-extrabold">A</td><td class="border border-slate-300 py-2">80% – 89%</td><td class="border border-slate-300 py-2 bg-sky-50/50">32 – 35</td><td class="border border-slate-300 py-2 bg-cyan-50/50">64 – 71</td><td class="border border-slate-300 py-2 bg-emerald-50/50">416 – 467</td></tr>
+            <tr><td class="border border-slate-300 py-2 bg-blue-50 text-blue-800 font-extrabold">B+</td><td class="border border-slate-300 py-2">70% – 79%</td><td class="border border-slate-300 py-2 bg-sky-50/50">28 – 31</td><td class="border border-slate-300 py-2 bg-cyan-50/50">56 – 63</td><td class="border border-slate-300 py-2 bg-emerald-50/50">364 – 415</td></tr>
+            <tr><td class="border border-slate-300 py-2 bg-indigo-50 text-indigo-800 font-extrabold">B</td><td class="border border-slate-300 py-2">60% – 69%</td><td class="border border-slate-300 py-2 bg-sky-50/50">24 – 27</td><td class="border border-slate-300 py-2 bg-cyan-50/50">48 – 55</td><td class="border border-slate-300 py-2 bg-emerald-50/50">312 – 363</td></tr>
+            <tr><td class="border border-slate-300 py-2 bg-amber-50 text-amber-800 font-extrabold">C+</td><td class="border border-slate-300 py-2">50% – 59%</td><td class="border border-slate-300 py-2 bg-sky-50/50">20 – 23</td><td class="border border-slate-300 py-2 bg-cyan-50/50">40 – 47</td><td class="border border-slate-300 py-2 bg-emerald-50/50">260 – 311</td></tr>
+            <tr><td class="border border-slate-300 py-2 bg-orange-50 text-orange-800 font-extrabold">C</td><td class="border border-slate-300 py-2">40% – 49%</td><td class="border border-slate-300 py-2 bg-sky-50/50">16 – 19</td><td class="border border-slate-300 py-2 bg-cyan-50/50">32 – 39</td><td class="border border-slate-300 py-2 bg-emerald-50/50">208 – 259</td></tr>
+            <tr><td class="border border-slate-300 py-2 bg-rose-50 text-rose-800 font-extrabold">D+</td><td class="border border-slate-300 py-2">30% – 39%</td><td class="border border-slate-300 py-2 bg-sky-50/50">12 – 15</td><td class="border border-slate-300 py-2 bg-cyan-50/50">24 – 31</td><td class="border border-slate-300 py-2 bg-emerald-50/50">156 – 207</td></tr>
+            <tr><td class="border border-slate-300 py-2 bg-red-50 text-red-800 font-extrabold">D</td><td class="border border-slate-300 py-2">20% – 29%</td><td class="border border-slate-300 py-2 bg-sky-50/50">8 – 11</td><td class="border border-slate-300 py-2 bg-cyan-50/50">16 – 23</td><td class="border border-slate-300 py-2 bg-emerald-50/50">104 – 155</td></tr>
+            <tr><td class="border border-slate-300 py-2 bg-red-100 text-red-900 font-extrabold">E</td><td class="border border-slate-300 py-2">Below 20%</td><td class="border border-slate-300 py-2 bg-sky-50/50">Below 8 (0–7)</td><td class="border border-slate-300 py-2 bg-cyan-50/50">Below 16 (0–15)</td><td class="border border-slate-300 py-2 bg-emerald-50/50">Below 104 (0–103)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button onclick="closeGradingModal()" class="px-4 py-2 bg-indigo-600 text-white text-sm font-bold rounded-xl hover:bg-indigo-700 transition">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirmation Modal (Replaces browser confirm()) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 p-5 space-y-4">
+      <h3 id="confirmTitle" class="text-lg font-extrabold text-slate-900">Confirm Action</h3>
+      <p id="confirmBody" class="text-sm text-slate-600">Are you sure?</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Cancel</button>
+        <button id="confirmActionBtn" class="px-4 py-2 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. SUBJECT DEFINITIONS (10 Subjects, Grand Total = 520)
+    // =========================================================================
+    const SUBJECTS = [
+      { key: 'firstLang', label: 'First Lang', fullLabel: 'First Language', ml: 'ഒന്നാം ഭാഷ', max: 40 },
+      { key: 'mal2',      label: 'Mal-II',     fullLabel: 'Malayalam II',   ml: 'മലയാളം II',  max: 40 },
+      { key: 'english',   label: 'English',    fullLabel: 'English',        ml: 'ഇംഗ്ലീഷ്',    max: 80 },
+      { key: 'hindi',     label: 'Hindi',      fullLabel: 'Hindi',          ml: 'ഹിന്ദി',       max: 40 },
+      { key: 'maths',     label: 'Maths',      fullLabel: 'Mathematics',    ml: 'ഗണിതം',       max: 80 },
+      { key: 'ss',        label: 'Soc. Sci',   fullLabel: 'Social Science', ml: 'സാമൂഹ്യശാസ്ത്രം', max: 80 },
+      { key: 'physics',   label: 'Physics',    fullLabel: 'Physics',        ml: 'ഫിസിക്സ്',    max: 40 },
+      { key: 'chemistry', label: 'Chemistry',  fullLabel: 'Chemistry',      ml: 'കെമിസ്ട്രി',   max: 40 },
+      { key: 'biology',   label: 'Biology',    fullLabel: 'Biology',        ml: 'ബയോളജി',     max: 40 },
+      { key: 'it',        label: 'IT',         fullLabel: 'IT',             ml: 'ഐ.ടി',       max: 40 }
+    ];
+
+    const GRAND_MAX = 520; // 40*7 + 80*3 = 280 + 240 = 520
+    const GRADE_ORDER = ['A+', 'A', 'B+', 'B', 'C+', 'C', 'D+', 'D', 'E'];
+
+    // =========================================================================
+    // 2. PRELOADED 182 STUDENTS DATASET (Exact from SSLC 26-27-13_12_2026.xls)
+    // =========================================================================
+    const RAW_STUDENTS = [
+      {"adm": "25466", "name": "ABDUL VADOODH K P", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "24132", "name": "ABIDHA SILSI K", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "24902", "name": "ADHITHYA K", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "23040", "name": "ADIL RAHMAN P K", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "22961", "name": "ADIL RAHMAN T", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "25535", "name": "AFEEF MUSTHAFA U", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "25459", "name": "AHAMMED FARHAN PERUMPPALLI", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "23885", "name": "ALOK T", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "22883", "name": "AMANYA K", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "22959", "name": "ANAMIKA M P", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "25465", "name": "ANSHID P", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "23676", "name": "ANUPAMA M M", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "24113", "name": "ARSHIDA K", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "24293", "name": "ARSHIDA T", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "23043", "name": "ASHMAL SHAYAN T V", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "23026", "name": "ASNA N P", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "25001", "name": "ATHULYA V V", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "24104", "name": "AYISHA FARHANA M", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "22863", "name": "AYISHA HIFA K P", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "24133", "name": "AYISHA HISAN K", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "22893", "name": "AYISHA MINHA K K", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "22963", "name": "AYISHA NAJIYA POONGADAN", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "24993", "name": "DHIYA V", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "24505", "name": "DILNA FATHIMA M", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "22898", "name": "DILSHANA M", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "24636", "name": "FADHIL C H", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "25016", "name": "FARHA", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "22866", "name": "FARHAN MUHAMMED K P", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "22929", "name": "FATHIMA AMNA P K", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "22891", "name": "FATHIMA ATHIFA BEEVI", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "22873", "name": "FATHIMA DHILSHA", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "24152", "name": "FATHIMA DILNA P", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "24909", "name": "FATHIMA DIYA P T", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "22858", "name": "FATHIMA FIDHA K", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "22869", "name": "FATHIMA FIRSHA P", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "22889", "name": "FATHIMA HANA", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "24664", "name": "FATHIMA HANNA V K", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "22906", "name": "FATHIMA HIBA K K", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "22860", "name": "FATHIMA LUBABA P", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "24300", "name": "FATHIMA MARVA VP", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "24112", "name": "FATHIMA MIHJEBI .K", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "24204", "name": "FATHIMA MINHA", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "23702", "name": "FATHIMA MINHA K K", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "25325", "name": "FATHIMA MINHA P P", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "24603", "name": "FATHIMA NAJA K", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "22874", "name": "FATHIMA RAFA", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "25002", "name": "FATHIMA RAFA M", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "24115", "name": "FATHIMA RANEESA.K.K", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "24135", "name": "FATHIMA RIFA M T", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "24123", "name": "FATHIMA RINSHA K T", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "24103", "name": "FATHIMA RINSHA P", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "25022", "name": "FATHIMA RINSHA T", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "24125", "name": "FATHIMA RISHA M", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "24987", "name": "FATHIMA RUSHDA", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "24136", "name": "FATHIMA SANA P", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "23013", "name": "FATHIMA SANHA C P", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "24151", "name": "FATHIMA SENIYYA K", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "22901", "name": "FATHIMA SHERIN", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "24988", "name": "FATHIMA SHERIN V V", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "22912", "name": "FATHIMA SHIFANA", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "24110", "name": "FATHIMA SHIFANA V P", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "25324", "name": "FATHIMA TANHA P P", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "22894", "name": "FATHIMA THANHA K K", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "24784", "name": "FATHIMATH HANNA N", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "23244", "name": "FELLA P", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "24102", "name": "FINOONA PARVEEN V P", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "25310", "name": "HANAN FADH C", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "24279", "name": "HENNA FATHIMA PATTASHERY", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "22960", "name": "HIBA THAMANNA V P", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "23016", "name": "IBRAHEEM SHAHINSHA K P", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "24618", "name": "KADEEJA FAIHA P", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "24634", "name": "MAHEEBA M N", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "22877", "name": "MASHHAD K", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "24548", "name": "MAZIN V P", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "25041", "name": "MINHA FATHIMA T K", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "24137", "name": "MOHAMED BADUSHA C", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "25239", "name": "MOHAMMAD SIYAS M", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "24085", "name": "MOHAMMAD YASIR O", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "22849", "name": "MOHAMMED AFNAN C", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "23202", "name": "MOHAMMED AMJAD ALI M K", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "24094", "name": "MOHAMMED NASIM V K", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "24142", "name": "MOHAMMED RASHAL K", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "24121", "name": "MOHAMMED RIDAN M", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "25006", "name": "MOHAMMED SAFWAN K", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "22861", "name": "MOHAMMED SHADIL K", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "24140", "name": "MOHAMMED SHADIL M C", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "24086", "name": "MOHAMMED SHIBILI MADARI", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "22862", "name": "MOHAMMED SHIBIN C P", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "24101", "name": "MOHAMMED SINAN M", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "25463", "name": "MOHAMMED SWALIH M", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "24141", "name": "MUHAMMAD BASITH V P", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "22897", "name": "MUHAMMAD DILSHAD", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "24827", "name": "MUHAMMAD DILSHAD K", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "24082", "name": "MUHAMMAD LABEEB C", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "22899", "name": "MUHAMMAD MIDLAJ K P", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "25248", "name": "MUHAMMAD MUZAMMIL P", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "22887", "name": "MUHAMMAD NIHAL K", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "23574", "name": "MUHAMMAD RAFEED C P", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "25036", "name": "MUHAMMAD RIHAN V V", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "25090", "name": "MUHAMMAD SHAMIL", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "25004", "name": "MUHAMMAD SHIFIN K K", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "22949", "name": "MUHAMMAD USAMA K P", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "24124", "name": "MUHAMMAD YASIR T", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "25441", "name": "MUHAMMED ADIL K", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "24224", "name": "MUHAMMED AFNAS M C", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "24100", "name": "MUHAMMED ALSABITH C", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "24107", "name": "MUHAMMED ANAS", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "24106", "name": "MUHAMMED ANFAD V P", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "25032", "name": "MUHAMMED ANOOS K", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "25247", "name": "MUHAMMED ANSHAD P K", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "23618", "name": "MUHAMMED ASMIL C T", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "25003", "name": "MUHAMMED DILSHAD A P", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "24143", "name": "MUHAMMED DILSHAD P", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "22855", "name": "MUHAMMED EHAN K P", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "22853", "name": "MUHAMMED FARIS P", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "22941", "name": "MUHAMMED HISHAM C", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "25317", "name": "MUHAMMED JIMSHAD P K", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "23311", "name": "MUHAMMED MIDLAJ K K", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "22886", "name": "MUHAMMED MUBASHIR C", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "25061", "name": "MUHAMMED MUHASIN P", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "25000", "name": "MUHAMMED NAFIH P", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "23889", "name": "MUHAMMED NAFIH P", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "24545", "name": "MUHAMMED NAJAM K", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "25484", "name": "MUHAMMED NAVAS A P", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "25464", "name": "MUHAMMED NIHAL T", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "24118", "name": "MUHAMMED NISHAD C T", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "22844", "name": "MUHAMMED RABEEH A P", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "24277", "name": "MUHAMMED RAFEEF", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "25460", "name": "MUHAMMED SAHEL P", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "24105", "name": "MUHAMMED SAHL T", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "23658", "name": "MUHAMMED SHADIN P", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "22927", "name": "MUHAMMED SHAFEEH V P", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "24145", "name": "MUHAMMED SHAMIL U", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "22843", "name": "MUHAMMED SHAMMAS A P", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "24119", "name": "MUHAMMED SINAN P", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "24096", "name": "MUHAMMED SINAN P K", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "24095", "name": "MUHAMMED SWAFWAN K", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "25462", "name": "MUHAMMED YASEEN P C", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "25250", "name": "MURSHID RAHMAN A C", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "25538", "name": "MURSHIDHA U", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "22904", "name": "MUSAINA FARSANA", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "24128", "name": "NAFIL K T", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "22870", "name": "NAFNA K K", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "22895", "name": "NAJA FATHIMA C P", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "22884", "name": "NAJA SHERIN C K", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "22880", "name": "NAVANEETH KRISHNA P T", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "22871", "name": "NAZA FATHIMA V", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "22846", "name": "NAZAL K", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "24087", "name": "NIDA FATHIMA V K", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "24990", "name": "NIVEDYA V", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "24126", "name": "RAMEES ALI K", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "22867", "name": "RASLA JUMANA M K", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "23023", "name": "REFEEDA K K", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "22902", "name": "RIFDAH MANDOTTIL", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "23049", "name": "RINSHA FATHIMA K P", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "24989", "name": "RINSHIDA FATHIMA K", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "25513", "name": "SACHIN C K", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "24147", "name": "SANHA FATHIMA MC", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "25007", "name": "SANISHA FATHIMA V", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "22868", "name": "SANIYYA BATHOOL M C", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "25218", "name": "SAYANA SUJEESH P V", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "22864", "name": "SAYYIDATH FATHIMA SHAIMA K P", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "23046", "name": "SHAHADIYA T", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "22865", "name": "SHAHMA T", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "22881", "name": "SHAMIL C K", "cls": "10", "div": "10 B 2026-2027"},
+      {"adm": "22872", "name": "SHAMNA VADAKKAL", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "25260", "name": "SHEES MOHAMMED K P", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "22907", "name": "SHIBIN M", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "23001", "name": "SHIFANA O", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "23008", "name": "SHIFNA P", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "22937", "name": "SHISHIRA C", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "24129", "name": "SIDRATHUL MUNTHAHA P", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "22892", "name": "SOUDANASRI", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "24138", "name": "SREELAYA V K", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "25018", "name": "SREERAJ A T", "cls": "10", "div": "10 C 2026-2027"},
+      {"adm": "25042", "name": "SUHAIL THANVEER", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "24148", "name": "SWALIH M", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "23011", "name": "THAJUDDEEN V P", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "24497", "name": "THEJASWARI", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "24149", "name": "TWAIBA P P", "cls": "10", "div": "10 D 2026-2027"},
+      {"adm": "24614", "name": "UJWAL VISWAN P P", "cls": "10", "div": "10 A 2026-2027"},
+      {"adm": "24090", "name": "ZAYAN ISMAIL T", "cls": "10", "div": "10 C 2026-2027"}
+    ];
+
+    const STUDENTS = RAW_STUDENTS.map((s, idx) => ({
+      id: idx + 1,
+      adm: s.adm,
+      name: s.name,
+      cls: s.cls,
+      div: s.div,
+      shortDiv: s.div.replace(' 2026-2027', '')
+    }));
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT & LOCAL STORAGE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'sslc_2026_27_second_term_marks_v1';
+    let marksData = {}; // { [studentId]: { firstLang: 36 | 'AB' | '', ... } }
+    let sortDir = 'asc'; // 'asc' | 'desc'
+    let pendingConfirmAction = null;
+
+    function loadMarksFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          marksData = JSON.parse(raw);
+        }
+      } catch (e) {
+        console.error('Failed to load marks:', e);
+        marksData = {};
+      }
+    }
+
+    function saveMarksToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(marksData));
+        const badgeText = document.getElementById('saveStatusText');
+        if (badgeText) {
+          badgeText.textContent = 'Saved just now (സേവ് ചെയ്തു)';
+          setTimeout(() => {
+            badgeText.textContent = 'Auto-Saved (ഓട്ടോ സേവ്)';
+          }, 1800);
+        }
+      } catch (e) {
+        console.error('Failed to save marks:', e);
+      }
+    }
+
+    // =========================================================================
+    // 4. EXACT KERALA STD 9 & 10 GRADING ENGINE (FROM UPLOADED CHART)
+    // =========================================================================
+    function getSubjectGrade(val, maxMarks) {
+      if (val === '' || val === null || val === undefined) return '';
+      if (String(val).toUpperCase() === 'AB') return 'AB';
+
+      const num = Number(val);
+      if (isNaN(num) || num < 0 || num > maxMarks) return 'ERR';
+
+      if (maxMarks === 40) {
+        if (num >= 36) return 'A+';
+        if (num >= 32) return 'A';
+        if (num >= 28) return 'B+';
+        if (num >= 24) return 'B';
+        if (num >= 20) return 'C+';
+        if (num >= 16) return 'C';
+        if (num >= 12) return 'D+';
+        if (num >= 8)  return 'D';
+        return 'E';
+      }
+
+      if (maxMarks === 80) {
+        if (num >= 72) return 'A+';
+        if (num >= 64) return 'A';
+        if (num >= 56) return 'B+';
+        if (num >= 48) return 'B';
+        if (num >= 40) return 'C+';
+        if (num >= 32) return 'C';
+        if (num >= 24) return 'D+';
+        if (num >= 16) return 'D';
+        return 'E';
+      }
+
+      return '';
+    }
+
+    function getPercentageGrade(pct) {
+      if (pct >= 90) return 'A+';
+      if (pct >= 80) return 'A';
+      if (pct >= 70) return 'B+';
+      if (pct >= 60) return 'B';
+      if (pct >= 50) return 'C+';
+      if (pct >= 40) return 'C';
+      if (pct >= 30) return 'D+';
+      if (pct >= 20) return 'D';
+      return 'E';
+    }
+
+    function calculateStudentSummary(studentId) {
+      const record = marksData[studentId] || {};
+      let obtained = 0;
+      let enteredMax = 0;
+      let enteredCount = 0;
+
+      for (const sub of SUBJECTS) {
+        const raw = record[sub.key];
+        if (raw !== '' && raw !== null && raw !== undefined) {
+          if (String(raw).toUpperCase() === 'AB') {
+            enteredCount++;
+            enteredMax += sub.max;
+            obtained += 0;
+          } else {
+            const num = Number(raw);
+            if (!isNaN(num) && num >= 0 && num <= sub.max) {
+              enteredCount++;
+              enteredMax += sub.max;
+              obtained += num;
+            }
+          }
+        }
+      }
+
+      if (enteredCount === 0) {
+        return {
+          obtained: 0,
+          enteredMax: 0,
+          enteredCount: 0,
+          pctOfEntered: 0,
+          pctOf520: 0,
+          totalGrade: ''
+        };
+      }
+
+      const pctOfEntered = (obtained / enteredMax) * 100;
+      const pctOf520 = (obtained / GRAND_MAX) * 100;
+      const totalGrade = getPercentageGrade(pctOfEntered);
+
+      return {
+        obtained,
+        enteredMax,
+        enteredCount,
+        pctOfEntered,
+        pctOf520,
+        totalGrade
+      };
+    }
+
+    function getGradeBadgeClasses(grade) {
+      switch (grade) {
+        case 'A+':  return 'bg-emerald-100 text-emerald-800 border-emerald-300';
+        case 'A':   return 'bg-teal-100 text-teal-800 border-teal-300';
+        case 'B+':  return 'bg-blue-100 text-blue-800 border-blue-300';
+        case 'B':   return 'bg-indigo-100 text-indigo-800 border-indigo-300';
+        case 'C+':  return 'bg-amber-100 text-amber-800 border-amber-300';
+        case 'C':   return 'bg-orange-100 text-orange-800 border-orange-300';
+        case 'D+':  return 'bg-rose-100 text-rose-800 border-rose-300';
+        case 'D':   return 'bg-red-100 text-red-800 border-red-300';
+        case 'E':   return 'bg-red-200 text-red-950 border-red-400';
+        case 'AB':  return 'bg-slate-200 text-slate-700 border-slate-400';
+        case 'ERR': return 'bg-red-600 text-white border-red-700';
+        default:    return 'bg-slate-100 text-slate-400 border-slate-200';
+      }
+    }
+
+    // =========================================================================
+    // 5. FILTERING & SORTING PIPELINE
+    // =========================================================================
+    function getFilteredAndSortedStudents() {
+      const divFilter = document.getElementById('divisionFilter').value;
+      const sortBy = document.getElementById('sortBySelect').value;
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+
+      // Show/Hide clear search button
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (query.length > 0) clearBtn.classList.remove('hidden');
+      else clearBtn.classList.add('hidden');
+
+      let list = STUDENTS.filter(st => {
+        if (divFilter !== 'ALL' && st.div !== divFilter) return false;
+        if (query) {
+          const matchName = st.name.toLowerCase().includes(query);
+          const matchAdm = st.adm.toLowerCase().includes(query);
+          if (!matchName && !matchAdm) return false;
+        }
+        return true;
+      });
+
+      const dirMult = sortDir === 'asc' ? 1 : -1;
+
+      list.sort((a, b) => {
+        if (sortBy === 'name') {
+          return a.name.localeCompare(b.name) * dirMult;
+        }
+        if (sortBy === 'adm') {
+          return (Number(a.adm) - Number(b.adm)) * dirMult;
+        }
+        if (sortBy === 'div') {
+          const cmp = a.div.localeCompare(b.div);
+          return cmp !== 0 ? cmp * dirMult : a.name.localeCompare(b.name);
+        }
+        if (sortBy === 'total') {
+          const sumA = calculateStudentSummary(a.id);
+          const sumB = calculateStudentSummary(b.id);
+          // Push students without marks to bottom when sorting
+          if (sumA.enteredCount === 0 && sumB.enteredCount === 0) return a.name.localeCompare(b.name);
+          if (sumA.enteredCount === 0) return 1;
+          if (sumB.enteredCount === 0) return -1;
+          if (sumA.obtained !== sumB.obtained) return (sumA.obtained - sumB.obtained) * dirMult;
+          return a.name.localeCompare(b.name);
+        }
+        if (sortBy === 'totalGrade') {
+          const sumA = calculateStudentSummary(a.id);
+          const sumB = calculateStudentSummary(b.id);
+          const idxA = sumA.totalGrade ? GRADE_ORDER.indexOf(sumA.totalGrade) : 999;
+          const idxB = sumB.totalGrade ? GRADE_ORDER.indexOf(sumB.totalGrade) : 999;
+          if (idxA !== idxB) return (idxA - idxB) * dirMult;
+          return a.name.localeCompare(b.name);
+        }
+        // Sort by a specific subject key
+        const subObj = SUBJECTS.find(s => s.key === sortBy);
+        if (subObj) {
+          const rawA = (marksData[a.id] || {})[sortBy];
+          const rawB = (marksData[b.id] || {})[sortBy];
+          const valA = (rawA === '' || rawA === undefined) ? -2 : (String(rawA).toUpperCase() === 'AB' ? -1 : Number(rawA));
+          const valB = (rawB === '' || rawB === undefined) ? -2 : (String(rawB).toUpperCase() === 'AB' ? -1 : Number(rawB));
+          if (valA === -2 && valB === -2) return a.name.localeCompare(b.name);
+          if (valA === -2) return 1;
+          if (valB === -2) return -1;
+          if (valA !== valB) return (valA - valB) * dirMult;
+          return a.name.localeCompare(b.name);
+        }
+        return 0;
+      });
+
+      return list;
+    }
+
+    // =========================================================================
+    // 6. TABLE RENDERING & LIVE INLINE UPDATE
+    // =========================================================================
+    function renderTable() {
+      const students = getFilteredAndSortedStudents();
+      const subjectMode = document.getElementById('subjectModeSelect').value;
+      const thead = document.getElementById('tableHead');
+      const tbody = document.getElementById('tableBody');
+      const emptyState = document.getElementById('emptyState');
+
+      const visibleSubjects = subjectMode === 'ALL'
+        ? SUBJECTS
+        : SUBJECTS.filter(s => s.key === subjectMode);
+
+      // Build Header
+      let headHTML = `<tr>
+        <th class="px-2.5 py-3 text-center text-xs font-bold uppercase tracking-wider w-12 sticky left-0 z-40 bg-slate-900">#</th>
+        <th onclick="setSortColumn('adm')" class="cursor-pointer hover:bg-slate-800 px-3 py-3 text-xs font-bold uppercase tracking-wider w-24 sticky left-12 z-40 bg-slate-900">
+          Adm No
+        </th>
+        <th onclick="setSortColumn('name')" class="cursor-pointer hover:bg-slate-800 px-3 py-3 text-xs font-bold uppercase tracking-wider min-w-[200px] sm:min-w-[230px] sticky left-[144px] z-40 bg-slate-900 sticky-shadow">
+          Student Name <span class="font-normal text-slate-400">(പേര്)</span>
+        </th>
+        <th onclick="setSortColumn('div')" class="cursor-pointer hover:bg-slate-800 px-2.5 py-3 text-center text-xs font-bold uppercase tracking-wider w-20">
+          Div
+        </th>`;
+
+      for (const sub of visibleSubjects) {
+        headHTML += `
+        <th onclick="setSortColumn('${sub.key}')" title="Click to sort by ${sub.fullLabel}" class="cursor-pointer hover:bg-slate-800 px-2.5 py-2.5 text-center border-l border-slate-800 ${subjectMode === 'ALL' ? 'min-w-[116px]' : 'min-w-[180px]'}">
+          <div class="text-xs font-extrabold text-white">${sub.label}</div>
+          <div class="text-[10px] font-semibold text-amber-300">Max: ${sub.max}</div>
+        </th>`;
+      }
+
+      headHTML += `
+        <th onclick="setSortColumn('total')" class="cursor-pointer hover:bg-slate-800 px-3 py-2.5 text-center border-l border-slate-700 bg-indigo-950 min-w-[115px]">
+          <div class="text-xs font-extrabold text-white">Total</div>
+          <div class="text-[10px] font-semibold text-indigo-300">Max: 520</div>
+        </th>
+        <th onclick="setSortColumn('total')" class="cursor-pointer hover:bg-slate-800 px-2.5 py-2.5 text-center bg-indigo-950 min-w-[78px]">
+          <div class="text-xs font-extrabold text-white">%</div>
+          <div class="text-[10px] font-semibold text-indigo-300">Pct</div>
+        </th>
+        <th onclick="setSortColumn('totalGrade')" class="cursor-pointer hover:bg-slate-800 px-3 py-2.5 text-center bg-indigo-950 min-w-[95px]">
+          <div class="text-xs font-extrabold text-amber-300">Total Grade</div>
+          <div class="text-[10px] font-normal text-indigo-300 ml">ആകെ ഗ്രേഡ്</div>
+        </th>
+      </tr>`;
+
+      thead.innerHTML = headHTML;
+
+      if (students.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        updateSummaryStats([]);
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      // Build Rows
+      const rowsHTML = students.map((st, rowIdx) => {
+        const rec = marksData[st.id] || {};
+        const summary = calculateStudentSummary(st.id);
+        const rowBg = rowIdx % 2 === 0 ? 'bg-white' : 'bg-slate-50/70';
+
+        let row = `<tr class="${rowBg} hover:bg-indigo-50/40 transition-colors" data-student-id="${st.id}">
+          <td class="px-2.5 py-2 text-center text-xs font-semibold text-slate-500 sticky left-0 z-20 ${rowBg}">${rowIdx + 1}</td>
+          <td class="px-3 py-2 text-xs font-mono font-bold text-slate-700 sticky left-12 z-20 ${rowBg}">${st.adm}</td>
+          <td class="px-3 py-2 text-xs sm:text-sm font-bold text-slate-900 sticky left-[144px] z-20 ${rowBg} sticky-shadow whitespace-nowrap">${st.name}</td>
+          <td class="px-2.5 py-2 text-center">
+            <span class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-slate-100 text-slate-700 border border-slate-200">${st.shortDiv}</span>
+          </td>`;
+
+        for (const sub of visibleSubjects) {
+          const val = rec[sub.key] !== undefined ? rec[sub.key] : '';
+          const grade = getSubjectGrade(val, sub.max);
+          const badgeClass = getGradeBadgeClasses(grade);
+          const isInvalid = grade === 'ERR';
+
+          row += `
+          <td class="px-2 py-1.5 border-l border-slate-100">
+            <div class="flex items-center justify-center gap-1.5">
+              <input
+                type="text"
+                inputmode="decimal"
+                maxlength="4"
+                value="${val}"
+                placeholder="—"
+                data-sid="${st.id}"
+                data-sub="${sub.key}"
+                data-max="${sub.max}"
+                oninput="handleMarkInput(this)"
+                onkeydown="handleCellKeydown(event, this)"
+                onfocus="this.select()"
+                class="mark-input w-12 sm:w-14 px-1.5 py-1 text-center text-xs sm:text-sm font-bold rounded-lg border ${isInvalid ? 'border-red-500 bg-red-50 text-red-700 ring-2 ring-red-200' : 'border-slate-300 bg-white text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200'} outline-none transition"
+              />
+              <span id="grade-${st.id}-${sub.key}" class="inline-flex items-center justify-center w-8 h-6 text-[11px] font-extrabold rounded-md border ${badgeClass}">
+                ${grade || '—'}
+              </span>
+            </div>
+          </td>`;
+        }
+
+        const totalDisplay = summary.enteredCount === 0
+          ? '—'
+          : (summary.enteredCount === 10
+              ? `${summary.obtained} <span class="text-[10px] font-normal text-slate-400">/520</span>`
+              : `${summary.obtained} <span class="text-[10px] font-normal text-amber-600">/${summary.enteredMax}</span>`);
+
+        const pctDisplay = summary.enteredCount === 0
+          ? '—'
+          : `${summary.pctOfEntered.toFixed(1)}%`;
+
+        const totalBadgeClass = getGradeBadgeClasses(summary.totalGrade);
+
+        row += `
+          <td id="total-${st.id}" class="px-3 py-2 text-center font-extrabold text-slate-900 border-l border-slate-200 bg-indigo-50/30 whitespace-nowrap">
+            ${totalDisplay}
+          </td>
+          <td id="pct-${st.id}" class="px-2.5 py-2 text-center text-xs font-bold text-slate-600 bg-indigo-50/30">
+            ${pctDisplay}
+          </td>
+          <td class="px-3 py-2 text-center bg-indigo-50/30">
+            <span id="tgrade-${st.id}" class="inline-flex items-center justify-center px-2.5 py-0.5 min-w-[38px] text-xs font-extrabold rounded-lg border ${totalBadgeClass}">
+              ${summary.totalGrade || '—'}
+            </span>
+          </td>
+        </tr>`;
+
+        return row;
+      });
+
+      tbody.innerHTML = rowsHTML.join('');
+      updateSummaryStats(students);
+    }
+
+    // Fast in-place DOM update on typing so focus & cursor never jump
+    function handleMarkInput(inputEl) {
+      const sid = Number(inputEl.dataset.sid);
+      const subKey = inputEl.dataset.sub;
+      const max = Number(inputEl.dataset.max);
+      let raw = inputEl.value.trim();
+
+      // Normalize 'ab' or 'a' to 'AB'
+      if (/^ab?$/i.test(raw)) {
+        raw = raw.toUpperCase();
+        if (raw === 'AB') inputEl.value = 'AB';
+      } else {
+        // Allow only digits and decimal point
+        raw = raw.replace(/[^0-9.]/g, '');
+        inputEl.value = raw;
+      }
+
+      if (!marksData[sid]) marksData[sid] = {};
+      marksData[sid][subKey] = raw;
+
+      const grade = getSubjectGrade(raw, max);
+      const badgeEl = document.getElementById(`grade-${sid}-${subKey}`);
+      if (badgeEl) {
+        badgeEl.textContent = grade || '—';
+        badgeEl.className = `inline-flex items-center justify-center w-8 h-6 text-[11px] font-extrabold rounded-md border ${getGradeBadgeClasses(grade)}`;
+      }
+
+      if (grade === 'ERR') {
+        inputEl.classList.add('border-red-500', 'bg-red-50', 'text-red-700', 'ring-2', 'ring-red-200');
+        inputEl.classList.remove('border-slate-300', 'bg-white', 'text-slate-900');
+      } else {
+        inputEl.classList.remove('border-red-500', 'bg-red-50', 'text-red-700', 'ring-2', 'ring-red-200');
+        inputEl.classList.add('border-slate-300', 'bg-white', 'text-slate-900');
+      }
+
+      // Update student's Total, %, and Total Grade cells immediately
+      const summary = calculateStudentSummary(sid);
+      const totalEl = document.getElementById(`total-${sid}`);
+      const pctEl = document.getElementById(`pct-${sid}`);
+      const tgradeEl = document.getElementById(`tgrade-${sid}`);
+
+      if (totalEl) {
+        totalEl.innerHTML = summary.enteredCount === 0
+          ? '—'
+          : (summary.enteredCount === 10
+              ? `${summary.obtained} <span class="text-[10px] font-normal text-slate-400">/520</span>`
+              : `${summary.obtained} <span class="text-[10px] font-normal text-amber-600">/${summary.enteredMax}</span>`);
+      }
+      if (pctEl) {
+        pctEl.textContent = summary.enteredCount === 0 ? '—' : `${summary.pctOfEntered.toFixed(1)}%`;
+      }
+      if (tgradeEl) {
+        tgradeEl.textContent = summary.totalGrade || '—';
+        tgradeEl.className = `inline-flex items-center justify-center px-2.5 py-0.5 min-w-[38px] text-xs font-extrabold rounded-lg border ${getGradeBadgeClasses(summary.totalGrade)}`;
+      }
+
+      saveMarksToStorage();
+      updateSummaryStats(getFilteredAndSortedStudents());
+    }
+
+    // Spreadsheet Keyboard Navigation (Enter / ArrowDown -> Next Student; ArrowUp -> Prev Student)
+    function handleCellKeydown(e, inputEl) {
+      const subKey = inputEl.dataset.sub;
+      const allInputsInCol = Array.from(document.querySelectorAll(`input.mark-input[data-sub="${subKey}"]`));
+      const idx = allInputsInCol.indexOf(inputEl);
+
+      if (e.key === 'Enter' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (idx >= 0 && idx + 1 < allInputsInCol.length) {
+          allInputsInCol[idx + 1].focus();
+        }
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (idx > 0) {
+          allInputsInCol[idx - 1].focus();
+        }
+      }
+    }
+
+    // =========================================================================
+    // 7. SUMMARY DASHBOARD & GRADE DISTRIBUTION
+    // =========================================================================
+    function updateSummaryStats(students) {
+      const subjectMode = document.getElementById('subjectModeSelect').value;
+      const selectedSub = SUBJECTS.find(s => s.key === subjectMode);
+
+      document.getElementById('statStudents').textContent = students.length;
+
+      const counts = { 'A+': 0, 'A': 0, 'B+': 0, 'B': 0, 'C+': 0, 'C': 0, 'D+': 0, 'D': 0, 'E': 0 };
+      let activeCount = 0;
+      let sumMarks = 0;
+      let sumMax = 0;
+      let highestVal = -1;
+      let topStudentName = 'No marks entered';
+
+      if (selectedSub) {
+        // Single-subject analytics
+        document.getElementById('statAvgLabel').textContent = `${selectedSub.label} Avg (/${selectedSub.max})`;
+        document.getElementById('statHighLabel').textContent = `Highest (${selectedSub.label})`;
+        document.getElementById('gradeDistTitle').textContent = `${selectedSub.fullLabel} (${selectedSub.ml}) — Grade Distribution`;
+
+        for (const st of students) {
+          const raw = (marksData[st.id] || {})[selectedSub.key];
+          if (raw !== '' && raw !== undefined && raw !== null) {
+            const g = getSubjectGrade(raw, selectedSub.max);
+            if (g && g !== 'ERR') {
+              activeCount++;
+              const num = String(raw).toUpperCase() === 'AB' ? 0 : Number(raw);
+              sumMarks += num;
+              sumMax += selectedSub.max;
+              if (counts[g] !== undefined) counts[g]++;
+              if (num > highestVal) {
+                highestVal = num;
+                topStudentName = st.name;
+              }
+            }
+          }
+        }
+      } else {
+        // All-subjects overall total analytics
+        document.getElementById('statAvgLabel').textContent = 'Avg Total (/520)';
+        document.getElementById('statHighLabel').textContent = 'Highest Total';
+        document.getElementById('gradeDistTitle').textContent = 'Overall Total Grade Distribution (ആകെ ഗ്രേഡ് വിവരങ്ങൾ)';
+
+        for (const st of students) {
+          const summary = calculateStudentSummary(st.id);
+          if (summary.enteredCount > 0) {
+            activeCount++;
+            sumMarks += summary.obtained;
+            sumMax += summary.enteredMax;
+            if (counts[summary.totalGrade] !== undefined) counts[summary.totalGrade]++;
+            if (summary.obtained > highestVal) {
+              highestVal = summary.obtained;
+              topStudentName = st.name;
+            }
+          }
+        }
+      }
+
+      document.getElementById('statCompleted').textContent = `${activeCount} of ${students.length} entered`;
+
+      if (activeCount > 0) {
+        const avgScore = sumMarks / activeCount;
+        const avgPct = sumMax > 0 ? (sumMarks / sumMax) * 100 : 0;
+        document.getElementById('statAvg').textContent = avgScore.toFixed(1);
+        document.getElementById('statAvgPct').textContent = `${avgPct.toFixed(1)}% average`;
+        document.getElementById('statHigh').textContent = selectedSub ? `${highestVal}/${selectedSub.max}` : `${highestVal}/520`;
+        document.getElementById('statTopStudent').textContent = topStudentName;
+      } else {
+        document.getElementById('statAvg').textContent = '—';
+        document.getElementById('statAvgPct').textContent = '0.0% average';
+        document.getElementById('statHigh').textContent = '—';
+        document.getElementById('statTopStudent').textContent = 'No marks entered';
+      }
+
+      // Render Grade Pills
+      const distHTML = GRADE_ORDER.map(g => {
+        const cls = getGradeBadgeClasses(g);
+        return `
+          <div class="rounded-xl border px-2 py-1.5 text-center ${cls}">
+            <div class="text-xs font-extrabold">${g}</div>
+            <div class="text-sm font-black leading-tight">${counts[g]}</div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('gradeDistContainer').innerHTML = distHTML;
+    }
+
+    // =========================================================================
+    // 8. FILTER & SORT HELPERS
+    // =========================================================================
+    function handleFilterChange() {
+      const divVal = document.getElementById('divisionFilter').value;
+      document.querySelectorAll('.div-pill').forEach(btn => {
+        if (btn.dataset.div === divVal) {
+          btn.className = 'div-pill px-2.5 py-1 rounded-lg font-semibold bg-indigo-600 text-white transition';
+        } else {
+          btn.className = 'div-pill px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        }
+      });
+      renderTable();
+    }
+
+    function setDivision(divVal) {
+      document.getElementById('divisionFilter').value = divVal;
+      handleFilterChange();
+    }
+
+    function handleSubjectModeChange() {
+      const mode = document.getElementById('subjectModeSelect').value;
+      if (mode !== 'ALL') {
+        // Automatically offer sorting by that subject if user hasn't picked total
+        document.getElementById('sortBySelect').value = mode;
+      }
+      renderTable();
+    }
+
+    function setSortColumn(colKey) {
+      const sortSelect = document.getElementById('sortBySelect');
+      if (sortSelect.value === colKey) {
+        toggleSortDir();
+      } else {
+        sortSelect.value = colKey;
+        // Default descending for marks/totals, ascending for text/grades
+        sortDir = (colKey === 'name' || colKey === 'adm' || colKey === 'div' || colKey === 'totalGrade') ? 'asc' : 'desc';
+        updateSortDirUI();
+        renderTable();
+      }
+    }
+
+    function toggleSortDir() {
+      sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+      updateSortDirUI();
+      renderTable();
+    }
+
+    function updateSortDirUI() {
+      document.getElementById('sortDirIcon').textContent = sortDir === 'asc' ? '↑' : '↓';
+      document.getElementById('sortDirText').textContent = sortDir.toUpperCase();
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      renderTable();
+    }
+
+    function resetFilters() {
+      document.getElementById('divisionFilter').value = 'ALL';
+      document.getElementById('subjectModeSelect').value = 'ALL';
+      document.getElementById('sortBySelect').value = 'name';
+      document.getElementById('searchInput').value = '';
+      sortDir = 'asc';
+      updateSortDirUI();
+      handleFilterChange();
+    }
+
+    // =========================================================================
+    // 9. SAMPLE DATA GENERATOR, RESET, EXPORT CSV & MODALS
+    // =========================================================================
+    function generateSampleMarks() {
+      // Deterministic realistic distribution across all 182 students
+      STUDENTS.forEach((st, idx) => {
+        // Create student ability factor between 0.35 and 0.98
+        const baseSkill = 0.42 + ((idx * 37) % 57) / 100;
+        const rec = {};
+        SUBJECTS.forEach((sub, sIdx) => {
+          const variance = (((idx + sIdx * 13) % 15) - 7) / 100;
+          const ratio = Math.min(1, Math.max(0.18, baseSkill + variance));
+          rec[sub.key] = Math.round(sub.max * ratio);
+        });
+        marksData[st.id] = rec;
+      });
+      saveMarksToStorage();
+      renderTable();
+      showToast('Sample marks loaded for all 182 students!');
+    }
+
+    function clearAllMarks() {
+      marksData = {};
+      saveMarksToStorage();
+      renderTable();
+      showToast('All marks cleared.');
+    }
+
+    function getPdfGradeColor(grade) {
+      switch (grade) {
+        case 'A+': return [5, 150, 105];   // Emerald
+        case 'A':  return [13, 148, 136];  // Teal
+        case 'B+': return [37, 99, 235];   // Blue
+        case 'B':  return [79, 70, 229];   // Indigo
+        case 'C+': return [217, 119, 6];   // Amber
+        case 'C':  return [234, 88, 12];   // Orange
+        case 'D+': return [225, 29, 72];   // Rose
+        case 'D':  return [220, 38, 38];   // Red
+        case 'E':  return [153, 27, 27];   // Dark Red
+        case 'AB': return [100, 116, 139]; // Slate
+        default:   return [148, 163, 184];
+      }
+    }
+
+    function exportPDF() {
+      // Fallback to clean browser Print-to-PDF if jsPDF CDN failed to load offline
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast('Opening Print-to-PDF dialog...');
+        window.print();
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({
+        orientation: 'landscape',
+        unit: 'mm',
+        format: 'a4'
+      });
+
+      const students = getFilteredAndSortedStudents();
+      const divFilter = document.getElementById('divisionFilter').value;
+      const subjectMode = document.getElementById('subjectModeSelect').value;
+      const sortBySelect = document.getElementById('sortBySelect');
+      const sortLabel = sortBySelect.options[sortBySelect.selectedIndex].text;
+
+      const visibleSubjects = subjectMode === 'ALL'
+        ? SUBJECTS
+        : SUBJECTS.filter(s => s.key === subjectMode);
+
+      const divDisplay = divFilter === 'ALL' ? 'All Divisions (10 A, 10 B, 10 C, 10 D)' : divFilter;
+      const subDisplay = subjectMode === 'ALL'
+        ? 'All Subjects (10 Subjects — Max 520)'
+        : `${visibleSubjects[0].fullLabel} (Max: ${visibleSubjects[0].max})`;
+
+      // Compute summary metrics for header
+      let enteredStudents = 0;
+      let sumObtained = 0;
+      let sumMaxPossible = 0;
+      students.forEach(st => {
+        if (subjectMode === 'ALL') {
+          const s = calculateStudentSummary(st.id);
+          if (s.enteredCount > 0) {
+            enteredStudents++;
+            sumObtained += s.obtained;
+            sumMaxPossible += s.enteredMax;
+          }
+        } else {
+          const sub = visibleSubjects[0];
+          const raw = (marksData[st.id] || {})[sub.key];
+          const g = getSubjectGrade(raw, sub.max);
+          if (g && g !== 'ERR') {
+            enteredStudents++;
+            sumObtained += String(raw).toUpperCase() === 'AB' ? 0 : Number(raw);
+            sumMaxPossible += sub.max;
+          }
+        }
+      });
+
+      const avgScoreText = enteredStudents > 0 ? (sumObtained / enteredStudents).toFixed(1) : '—';
+      const avgPctText = sumMaxPossible > 0 ? `${((sumObtained / sumMaxPossible) * 100).toFixed(1)}%` : '—';
+      const todayStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+
+      // Header Banner Block
+      doc.setFillColor(30, 27, 75); // Deep Indigo
+      doc.rect(10, 8, 277, 20, 'F');
+
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(13);
+      doc.text('SECOND TERM EXAMINATION 2026–27 — CLASS 10 MARK & GRADE SHEET', 14, 16);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.setTextColor(224, 231, 255);
+      doc.text(
+        `Division: ${divDisplay}   |   Subject View: ${subDisplay}   |   Sorted By: ${sortLabel} (${sortDir.toUpperCase()})`,
+        14,
+        23
+      );
+
+      // Summary Info Strip below Banner
+      doc.setFillColor(241, 245, 249);
+      doc.setDrawColor(203, 213, 225);
+      doc.rect(10, 28, 277, 8, 'FD');
+
+      doc.setTextColor(15, 23, 42);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8);
+      doc.text(
+        `Date: ${todayStr}    •    Students Listed: ${students.length}    •    Marks Entered: ${enteredStudents}    •    Average Score: ${avgScoreText} (${avgPctText})    •    Std 9 & 10 Grading Scale`,
+        14,
+        33.2
+      );
+
+      // Build Table Columns & Rows
+      const headRow = [
+        { content: '#', styles: { halign: 'center' } },
+        { content: 'Adm No', styles: { halign: 'center' } },
+        { content: 'Student Name', styles: { halign: 'left' } },
+        { content: 'Div', styles: { halign: 'center' } }
+      ];
+
+      visibleSubjects.forEach(sub => {
+        headRow.push({
+          content: `${sub.label}\n(${sub.max})`,
+          styles: { halign: 'center' }
+        });
+      });
+
+      headRow.push(
+        { content: 'Total\n(520)', styles: { halign: 'center', fillColor: [49, 46, 129] } },
+        { content: '%', styles: { halign: 'center', fillColor: [49, 46, 129] } },
+        { content: 'Total\nGrade', styles: { halign: 'center', fillColor: [49, 46, 129] } }
+      );
+
+      // Keep track of grade strings per cell for custom color styling
+      const cellGradeMap = {};
+
+      const bodyRows = students.map((st, idx) => {
+        const rec = marksData[st.id] || {};
+        const summary = calculateStudentSummary(st.id);
+
+        const row = [
+          idx + 1,
+          st.adm,
+          st.name,
+          st.shortDiv
+        ];
+
+        visibleSubjects.forEach((sub, sIdx) => {
+          const val = rec[sub.key] !== undefined ? rec[sub.key] : '';
+          const grade = getSubjectGrade(val, sub.max);
+          const colIndex = 4 + sIdx;
+          if (grade && grade !== 'ERR') {
+            cellGradeMap[`${idx}_${colIndex}`] = grade;
+          }
+          row.push(val === '' ? '—' : `${val}  [${grade === 'ERR' ? '!' : grade}]`);
+        });
+
+        const totalText = summary.enteredCount === 0
+          ? '—'
+          : (summary.enteredCount === 10
+              ? `${summary.obtained}/520`
+              : `${summary.obtained}/${summary.enteredMax}`);
+
+        const pctText = summary.enteredCount === 0
+          ? '—'
+          : `${summary.pctOfEntered.toFixed(1)}%`;
+
+        const tGradeColIndex = 4 + visibleSubjects.length + 2;
+        if (summary.totalGrade) {
+          cellGradeMap[`${idx}_${tGradeColIndex}`] = summary.totalGrade;
+        }
+
+        row.push(totalText, pctText, summary.totalGrade || '—');
+        return row;
+      });
+
+      const isAllSubjects = subjectMode === 'ALL';
+
+      // Column width tuning so all 10 subjects fit cleanly on A4 Landscape (277mm printable width)
+      const columnStyles = {
+        0: { cellWidth: 7, halign: 'center' },
+        1: { cellWidth: 13, halign: 'center', fontStyle: 'bold' },
+        2: { cellWidth: isAllSubjects ? 42 : 75, halign: 'left', fontStyle: 'bold' },
+        3: { cellWidth: 11, halign: 'center' }
+      };
+
+      visibleSubjects.forEach((_, sIdx) => {
+        columnStyles[4 + sIdx] = {
+          cellWidth: isAllSubjects ? 16.2 : 45,
+          halign: 'center'
+        };
+      });
+
+      const totalColStart = 4 + visibleSubjects.length;
+      columnStyles[totalColStart]     = { cellWidth: 16, halign: 'center', fontStyle: 'bold', fillColor: [238, 242, 255] };
+      columnStyles[totalColStart + 1] = { cellWidth: 12, halign: 'center', fillColor: [238, 242, 255] };
+      columnStyles[totalColStart + 2] = { cellWidth: 14, halign: 'center', fontStyle: 'bold', fillColor: [238, 242, 255] };
+
+      doc.autoTable({
+        startY: 38,
+        margin: { left: 10, right: 10, bottom: 12 },
+        head: [headRow],
+        body: bodyRows,
+        theme: 'grid',
+        styles: {
+          font: 'helvetica',
+          fontSize: isAllSubjects ? 6.6 : 8.5,
+          cellPadding: isAllSubjects ? 1.3 : 2.2,
+          lineColor: [203, 213, 225],
+          lineWidth: 0.2,
+          textColor: [15, 23, 42],
+          valign: 'middle'
+        },
+        headStyles: {
+          fillColor: [15, 23, 42],
+          textColor: [255, 255, 255],
+          fontStyle: 'bold',
+          fontSize: isAllSubjects ? 6.8 : 8.5,
+          halign: 'center'
+        },
+        alternateRowStyles: {
+          fillColor: [248, 250, 252]
+        },
+        columnStyles: columnStyles,
+        didParseCell: function (data) {
+          if (data.section === 'body') {
+            const key = `${data.row.index}_${data.column.index}`;
+            const grade = cellGradeMap[key];
+            if (grade) {
+              data.cell.styles.textColor = getPdfGradeColor(grade);
+              data.cell.styles.fontStyle = 'bold';
+            }
+          }
+        },
+        didDrawPage: function (data) {
+          const pageCount = doc.internal.getNumberOfPages();
+          doc.setFontSize(7.5);
+          doc.setTextColor(100, 116, 139);
+          doc.text(
+            `Second Term Examination 2026-27 • Class 10 (${divDisplay})`,
+            10,
+            doc.internal.pageSize.getHeight() - 5
+          );
+          doc.text(
+            `Page ${data.pageNumber} of ${pageCount}`,
+            doc.internal.pageSize.getWidth() - 10,
+            doc.internal.pageSize.getHeight() - 5,
+            { align: 'right' }
+          );
+        }
+      });
+
+      const fileTag = divFilter === 'ALL' ? 'All_Divisions' : divFilter.replace(/\s+/g, '_');
+      doc.save(`SSLC_Second_Term_2026_27_Results_${fileTag}.pdf`);
+      showToast(`PDF downloaded (${students.length} students)!`);
+    }
+
+    // Modal Controls
+    function openGradingModal() {
+      document.getElementById('gradingModal').classList.remove('hidden');
+    }
+    function closeGradingModal() {
+      document.getElementById('gradingModal').classList.add('hidden');
+    }
+
+    function openConfirmModal(actionType) {
+      pendingConfirmAction = actionType;
+      const titleEl = document.getElementById('confirmTitle');
+      const bodyEl = document.getElementById('confirmBody');
+      const btnEl = document.getElementById('confirmActionBtn');
+
+      if (actionType === 'sample') {
+        titleEl.textContent = 'Load Sample Marks (Demo Mode)';
+        bodyEl.textContent = 'This will populate realistic marks for all 182 students across all 10 subjects so you can immediately test sorting, totals, and grades. Existing entries will be overwritten.';
+        btnEl.className = 'px-4 py-2 text-sm font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-xl transition';
+        btnEl.textContent = 'Load Sample Data';
+      } else {
+        titleEl.textContent = 'Reset / Clear All Marks?';
+        bodyEl.textContent = 'Are you sure you want to clear all entered marks for all 182 students? This action cannot be undone.';
+        btnEl.className = 'px-4 py-2 text-sm font-bold text-white bg-rose-600 hover:bg-rose-500 rounded-xl transition';
+        btnEl.textContent = 'Yes, Clear All';
+      }
+
+      btnEl.onclick = () => {
+        if (pendingConfirmAction === 'sample') generateSampleMarks();
+        else if (pendingConfirmAction === 'clear') clearAllMarks();
+        closeConfirmModal();
+      };
+
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+      pendingConfirmAction = null;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2800);
+    }
+
+    // Initialize Application
+    window.addEventListener('DOMContentLoaded', () => {
+      loadMarksFromStorage();
+      renderTable();
+    });
+  </script>
+</body>
+</html>
