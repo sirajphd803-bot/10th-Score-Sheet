@@ -1485,6 +1485,24 @@
       renderTable();
     });
   </script>
+  <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-analytics.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyD-JWFURVPLZ7SI3Fp8HGzz9j7pHHbMsKJO",
+    authDomain: "mark-sheet-776d3.firebaseapp.com",
+    projectId: "mark-sheet-776d3",
+    storageBucket: "mark-sheet-776d3.firebasestorage.app",
+    messagingSenderId: "756716331996",
+    appId: "1:756716331996:web:5fccc8e7d56373f3a9e519",
+    measurementId: "G-N94MBPGEFK"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+</script>
+
 </body>
 </html>
 
