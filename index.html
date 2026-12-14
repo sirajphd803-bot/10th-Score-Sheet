@@ -579,9 +579,9 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(marksData));
         const badgeText = document.getElementById('saveStatusText');
         if (badgeText) {
-          badgeText.textContent = 'Saved just now (സേവ് ചെയ്തു)';
+          badgeText.textContent = 'Saved just now ';
           setTimeout(() => {
-            badgeText.textContent = 'Auto-Saved (ഓട്ടോ സേവ്)';
+            badgeText.textContent = 'Auto-Saved ';
           }, 1800);
         }
       } catch (e) {
@@ -1036,7 +1036,7 @@
         // All-subjects overall total analytics
         document.getElementById('statAvgLabel').textContent = 'Avg Total (/520)';
         document.getElementById('statHighLabel').textContent = 'Highest Total';
-        document.getElementById('gradeDistTitle').textContent = 'Overall Total Grade Distribution (ആകെ ഗ്രേഡ് വിവരങ്ങൾ)';
+        document.getElementById('gradeDistTitle').textContent = 'Overall Total Grade Distribution';
 
         for (const st of students) {
           const summary = calculateStudentSummary(st.id);
