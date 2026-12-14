@@ -84,14 +84,14 @@
           </span>
           <span id="saveStatusBadge" class="px-2.5 py-0.5 text-xs font-medium bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 rounded-full flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-            <span id="saveStatusText">Auto-Saved (ഓട്ടോ സേവ്)</span>
+            <span id="saveStatusText">Auto-Saved </span>
           </span>
         </div>
         <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight mt-1">
           Second Term Examination 2026–27 — Class 10 Mark Entry &amp; Grade Management
         </h1>
         <p class="text-xs sm:text-sm text-indigo-200 ml mt-0.5">
-          രണ്ടാം ടേം പരീക്ഷ 2026-27 • ക്ലാസ് 10 (182 വിദ്യാർത്ഥികൾ • 10 വിഷയങ്ങൾ • ആകെ 520 മാർക്ക്)
+         Second Term Examination 2026–27 • Class 10 (182 Students • 10 Subjects • Total 520 Marks)
         </p>
       </div>
 
@@ -123,10 +123,10 @@
         <!-- 1. Class Division Filter -->
         <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
           <label for="divisionFilter" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-            Class Division <span class="ml font-normal text-slate-500">(ഡിവിഷൻ)</span>
+            Class Division <span class="ml font-normal text-slate-500"></span>
           </label>
           <select id="divisionFilter" onchange="handleFilterChange()" class="w-full px-3 py-2 text-sm font-semibold bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
-            <option value="ALL">All Divisions — എല്ലാം (182)</option>
+            <option value="ALL">All Divisions — (182)</option>
             <option value="10 A 2026-2027">10 A 2026-2027 (45)</option>
             <option value="10 B 2026-2027">10 B 2026-2027 (46)</option>
             <option value="10 C 2026-2027">10 C 2026-2027 (46)</option>
@@ -137,10 +137,10 @@
         <!-- 2. Subject View Mode (All Subjects vs Single Subject) -->
         <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
           <label for="subjectModeSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-            Subject View <span class="ml font-normal text-slate-500">(വിഷയം തിരഞ്ഞെടുക്കുക)</span>
+            Subject View <span class="ml font-normal text-slate-500"></span>
           </label>
           <select id="subjectModeSelect" onchange="handleSubjectModeChange()" class="w-full px-3 py-2 text-sm font-semibold bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
-            <option value="ALL">All Subjects (എല്ലാ വിഷയങ്ങളും — 10)</option>
+            <option value="ALL">All Subjects  — 10 </option>
             <option value="firstLang">First Language (Max: 40)</option>
             <option value="mal2">Mal-II (Max: 40)</option>
             <option value="english">English (Max: 80)</option>
@@ -157,7 +157,7 @@
         <!-- 3. Sorting Controls -->
         <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
           <label for="sortBySelect" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-            Sort By <span class="ml font-normal text-slate-500">(സോർട്ടിങ്)</span>
+            Sort By <span class="ml font-normal text-slate-500"></span>
           </label>
           <div class="flex gap-2">
             <select id="sortBySelect" onchange="renderTable()" class="flex-1 px-3 py-2 text-sm font-semibold bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
@@ -189,7 +189,7 @@
         <!-- 4. Search Box -->
         <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
           <label for="searchInput" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-            Search Student <span class="ml font-normal text-slate-500">(പേര് / അഡ്മിഷൻ നമ്പർ)</span>
+            Search Student <span class="ml font-normal text-slate-500">(Name / Admission Number)</span>
           </label>
           <div class="relative">
             <input id="searchInput" type="text" oninput="renderTable()" placeholder="Type name or Adm No..." class="w-full pl-9 pr-8 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" />
@@ -246,7 +246,7 @@
       <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-3 shadow-sm flex flex-col justify-center">
         <div class="flex items-center justify-between mb-2">
           <span class="text-xs font-bold uppercase tracking-wider text-slate-600" id="gradeDistTitle">
-            Overall Total Grade Distribution (ആകെ ഗ്രേഡ് വിവരങ്ങൾ)
+            Overall Total Grade Distribution
           </span>
           <span class="text-[11px] text-slate-400">Std 9 &amp; 10 Scale</span>
         </div>
@@ -798,7 +798,7 @@
           Adm No
         </th>
         <th onclick="setSortColumn('name')" class="cursor-pointer hover:bg-slate-800 px-3 py-3 text-xs font-bold uppercase tracking-wider min-w-[200px] sm:min-w-[230px] sticky left-[144px] z-40 bg-slate-900 sticky-shadow">
-          Student Name <span class="font-normal text-slate-400">(പേര്)</span>
+          Student Name <span class="font-normal text-slate-400">(NAME)</span>
         </th>
         <th onclick="setSortColumn('div')" class="cursor-pointer hover:bg-slate-800 px-2.5 py-3 text-center text-xs font-bold uppercase tracking-wider w-20">
           Div
@@ -823,7 +823,7 @@
         </th>
         <th onclick="setSortColumn('totalGrade')" class="cursor-pointer hover:bg-slate-800 px-3 py-2.5 text-center bg-indigo-950 min-w-[95px]">
           <div class="text-xs font-extrabold text-amber-300">Total Grade</div>
-          <div class="text-[10px] font-normal text-indigo-300 ml">ആകെ ഗ്രേഡ്</div>
+          <div class="text-[10px] font-normal text-indigo-300 ml">Total Grade</div>
         </th>
       </tr>`;
 
@@ -1486,3 +1486,4 @@
   </script>
 </body>
 </html>
+
