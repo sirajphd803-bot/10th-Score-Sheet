@@ -83,8 +83,8 @@
            G H S TRIKKULAM 2026–27
           </span>
           <span id="saveStatusBadge" class="px-2.5 py-0.5 text-xs font-medium bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 rounded-full flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-            <span id="saveStatusText"> POWERED BY LK </span>
+            <span id="saveStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="saveStatusText">Connecting Cloud...</span>
           </span>
         </div>
         <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight mt-1">
@@ -556,18 +556,40 @@
     }));
 
     // =========================================================================
-    // 3. STATE MANAGEMENT & LOCAL STORAGE PERSISTENCE
+    // 3. STATE MANAGEMENT, LOCAL STORAGE & FIREBASE REAL-TIME SYNC
     // =========================================================================
     const STORAGE_KEY = 'sslc_2026_27_second_term_marks_v1';
+    const DB_PATH = 'sslc_2026_27_second_term_marks_v1';
     let marksData = {}; // { [studentId]: { firstLang: 36 | 'AB' | '', ... } }
     let sortDir = 'asc'; // 'asc' | 'desc'
     let pendingConfirmAction = null;
+    let isApplyingRemoteUpdate = false;
+
+    function setSyncStatus(state, customText) {
+      const textEl = document.getElementById('saveStatusText');
+      const dotEl = document.getElementById('saveStatusDot');
+      if (!textEl || !dotEl) return;
+
+      if (state === 'live') {
+        textEl.textContent = customText || 'Live Synced (Firebase)';
+        dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+      } else if (state === 'saving') {
+        textEl.textContent = customText || 'Syncing...';
+        dotEl.className = 'w-2 h-2 rounded-full bg-sky-400';
+      } else if (state === 'offline') {
+        textEl.textContent = customText || 'Local Only (Offline)';
+        dotEl.className = 'w-2 h-2 rounded-full bg-amber-400';
+      } else if (state === 'error') {
+        textEl.textContent = customText || 'Cloud Error';
+        dotEl.className = 'w-2 h-2 rounded-full bg-rose-400';
+      }
+    }
 
     function loadMarksFromStorage() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
-          marksData = JSON.parse(raw);
+          marksData = JSON.parse(raw) || {};
         }
       } catch (e) {
         console.error('Failed to load marks:', e);
@@ -578,17 +600,128 @@
     function saveMarksToStorage() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(marksData));
-        const badgeText = document.getElementById('saveStatusText');
-        if (badgeText) {
-          badgeText.textContent = 'Saved just now ';
-          setTimeout(() => {
-            badgeText.textContent = 'Auto-Saved ';
-          }, 1800);
-        }
       } catch (e) {
-        console.error('Failed to save marks:', e);
+        console.error('Failed to save marks to localStorage:', e);
       }
     }
+
+    // Sync a single subject mark (or full dataset on reset/sample) to Firebase Realtime DB
+    function pushCellToFirebase(sid, subKey, val) {
+      if (isApplyingRemoteUpdate) return;
+      saveMarksToStorage();
+      setSyncStatus('saving', 'Saving to Cloud...');
+
+      if (typeof window.firebaseSyncCell === 'function') {
+        window.firebaseSyncCell(sid, subKey, val)
+          .then(() => {
+            setSyncStatus('live', 'Live Synced');
+            setTimeout(() => setSyncStatus('live', 'Live Synced (Firebase)'), 1500);
+          })
+          .catch((err) => {
+            console.error('Firebase cell sync failed:', err);
+            setSyncStatus('error', 'Sync Failed');
+          });
+      } else {
+        setSyncStatus('offline', 'Saved Locally');
+      }
+    }
+
+    function pushFullDatasetToFirebase() {
+      if (isApplyingRemoteUpdate) return;
+      saveMarksToStorage();
+      setSyncStatus('saving', 'Syncing All...');
+
+      if (typeof window.firebaseSyncFull === 'function') {
+        window.firebaseSyncFull(marksData)
+          .then(() => {
+            setSyncStatus('live', 'Live Synced (Firebase)');
+          })
+          .catch((err) => {
+            console.error('Firebase full sync failed:', err);
+            setSyncStatus('error', 'Sync Failed');
+          });
+      } else {
+        setSyncStatus('offline', 'Saved Locally');
+      }
+    }
+
+    // Apply incoming real-time data from other users without disrupting active typing
+    window.onRemoteMarksUpdated = function (remoteData) {
+      isApplyingRemoteUpdate = true;
+      try {
+        marksData = (remoteData && typeof remoteData === 'object') ? remoteData : {};
+        saveMarksToStorage();
+
+        const activeEl = document.activeElement;
+        const isTypingInMarkInput = activeEl && activeEl.classList && activeEl.classList.contains('mark-input');
+
+        if (isTypingInMarkInput) {
+          const activeSid = Number(activeEl.dataset.sid);
+          const activeSub = activeEl.dataset.sub;
+
+          // Update all visible mark inputs except the one currently focused
+          document.querySelectorAll('input.mark-input').forEach(inp => {
+            const sid = Number(inp.dataset.sid);
+            const subKey = inp.dataset.sub;
+            const max = Number(inp.dataset.max);
+            const rec = marksData[sid] || {};
+            const remoteVal = rec[subKey] !== undefined ? rec[subKey] : '';
+
+            if (sid === activeSid && subKey === activeSub) {
+              // Keep user's active input & cursor intact, only refresh its grade badge
+              const g = getSubjectGrade(inp.value.trim(), max);
+              const badge = document.getElementById(`grade-${sid}-${subKey}`);
+              if (badge) {
+                badge.textContent = g || '—';
+                badge.className = `inline-flex items-center justify-center w-8 h-6 text-[11px] font-extrabold rounded-md border ${getGradeBadgeClasses(g)}`;
+              }
+            } else {
+              if (inp.value !== String(remoteVal)) {
+                inp.value = remoteVal;
+              }
+              const g = getSubjectGrade(remoteVal, max);
+              const badge = document.getElementById(`grade-${sid}-${subKey}`);
+              if (badge) {
+                badge.textContent = g || '—';
+                badge.className = `inline-flex items-center justify-center w-8 h-6 text-[11px] font-extrabold rounded-md border ${getGradeBadgeClasses(g)}`;
+              }
+            }
+          });
+
+          // Refresh Total, %, and Total Grade for every rendered student row
+          document.querySelectorAll('tr[data-student-id]').forEach(tr => {
+            const sid = Number(tr.dataset.studentId);
+            const summary = calculateStudentSummary(sid);
+            const totalEl = document.getElementById(`total-${sid}`);
+            const pctEl = document.getElementById(`pct-${sid}`);
+            const tgradeEl = document.getElementById(`tgrade-${sid}`);
+
+            if (totalEl) {
+              totalEl.innerHTML = summary.enteredCount === 0
+                ? '—'
+                : (summary.enteredCount === 10
+                    ? `${summary.obtained} <span class="text-[10px] font-normal text-slate-400">/520</span>`
+                    : `${summary.obtained} <span class="text-[10px] font-normal text-amber-600">/${summary.enteredMax}</span>`);
+            }
+            if (pctEl) {
+              pctEl.textContent = summary.enteredCount === 0 ? '—' : `${summary.pctOfEntered.toFixed(1)}%`;
+            }
+            if (tgradeEl) {
+              tgradeEl.textContent = summary.totalGrade || '—';
+              tgradeEl.className = `inline-flex items-center justify-center px-2.5 py-0.5 min-w-[38px] text-xs font-extrabold rounded-lg border ${getGradeBadgeClasses(summary.totalGrade)}`;
+            }
+          });
+
+          updateSummaryStats(getFilteredAndSortedStudents());
+        } else {
+          renderTable();
+        }
+
+        setSyncStatus('live', 'Live Synced (Firebase)');
+      } finally {
+        isApplyingRemoteUpdate = false;
+      }
+    };
 
     // =========================================================================
     // 4. EXACT KERALA STD 9 & 10 GRADING ENGINE (FROM UPLOADED CHART)
@@ -713,7 +846,6 @@
       const sortBy = document.getElementById('sortBySelect').value;
       const query = document.getElementById('searchInput').value.trim().toLowerCase();
 
-      // Show/Hide clear search button
       const clearBtn = document.getElementById('clearSearchBtn');
       if (query.length > 0) clearBtn.classList.remove('hidden');
       else clearBtn.classList.add('hidden');
@@ -744,7 +876,6 @@
         if (sortBy === 'total') {
           const sumA = calculateStudentSummary(a.id);
           const sumB = calculateStudentSummary(b.id);
-          // Push students without marks to bottom when sorting
           if (sumA.enteredCount === 0 && sumB.enteredCount === 0) return a.name.localeCompare(b.name);
           if (sumA.enteredCount === 0) return 1;
           if (sumB.enteredCount === 0) return -1;
@@ -759,7 +890,6 @@
           if (idxA !== idxB) return (idxA - idxB) * dirMult;
           return a.name.localeCompare(b.name);
         }
-        // Sort by a specific subject key
         const subObj = SUBJECTS.find(s => s.key === sortBy);
         if (subObj) {
           const rawA = (marksData[a.id] || {})[sortBy];
@@ -792,7 +922,6 @@
         ? SUBJECTS
         : SUBJECTS.filter(s => s.key === subjectMode);
 
-      // Build Header
       let headHTML = `<tr>
         <th class="px-2.5 py-3 text-center text-xs font-bold uppercase tracking-wider w-12 sticky left-0 z-40 bg-slate-900">#</th>
         <th onclick="setSortColumn('adm')" class="cursor-pointer hover:bg-slate-800 px-3 py-3 text-xs font-bold uppercase tracking-wider w-24 sticky left-12 z-40 bg-slate-900">
@@ -838,7 +967,6 @@
       }
       emptyState.classList.add('hidden');
 
-      // Build Rows
       const rowsHTML = students.map((st, rowIdx) => {
         const rec = marksData[st.id] || {};
         const summary = calculateStudentSummary(st.id);
@@ -922,12 +1050,10 @@
       const max = Number(inputEl.dataset.max);
       let raw = inputEl.value.trim();
 
-      // Normalize 'ab' or 'a' to 'AB'
       if (/^ab?$/i.test(raw)) {
         raw = raw.toUpperCase();
         if (raw === 'AB') inputEl.value = 'AB';
       } else {
-        // Allow only digits and decimal point
         raw = raw.replace(/[^0-9.]/g, '');
         inputEl.value = raw;
       }
@@ -950,7 +1076,6 @@
         inputEl.classList.add('border-slate-300', 'bg-white', 'text-slate-900');
       }
 
-      // Update student's Total, %, and Total Grade cells immediately
       const summary = calculateStudentSummary(sid);
       const totalEl = document.getElementById(`total-${sid}`);
       const pctEl = document.getElementById(`pct-${sid}`);
@@ -971,11 +1096,10 @@
         tgradeEl.className = `inline-flex items-center justify-center px-2.5 py-0.5 min-w-[38px] text-xs font-extrabold rounded-lg border ${getGradeBadgeClasses(summary.totalGrade)}`;
       }
 
-      saveMarksToStorage();
+      pushCellToFirebase(sid, subKey, raw);
       updateSummaryStats(getFilteredAndSortedStudents());
     }
 
-    // Spreadsheet Keyboard Navigation (Enter / ArrowDown -> Next Student; ArrowUp -> Prev Student)
     function handleCellKeydown(e, inputEl) {
       const subKey = inputEl.dataset.sub;
       const allInputsInCol = Array.from(document.querySelectorAll(`input.mark-input[data-sub="${subKey}"]`));
@@ -1011,7 +1135,6 @@
       let topStudentName = 'No marks entered';
 
       if (selectedSub) {
-        // Single-subject analytics
         document.getElementById('statAvgLabel').textContent = `${selectedSub.label} Avg (/${selectedSub.max})`;
         document.getElementById('statHighLabel').textContent = `Highest (${selectedSub.label})`;
         document.getElementById('gradeDistTitle').textContent = `${selectedSub.fullLabel} (${selectedSub.ml}) — Grade Distribution`;
@@ -1034,7 +1157,6 @@
           }
         }
       } else {
-        // All-subjects overall total analytics
         document.getElementById('statAvgLabel').textContent = 'Avg Total (/520)';
         document.getElementById('statHighLabel').textContent = 'Highest Total';
         document.getElementById('gradeDistTitle').textContent = 'Overall Total Grade Distribution';
@@ -1070,7 +1192,6 @@
         document.getElementById('statTopStudent').textContent = 'No marks entered';
       }
 
-      // Render Grade Pills
       const distHTML = GRADE_ORDER.map(g => {
         const cls = getGradeBadgeClasses(g);
         return `
@@ -1106,7 +1227,6 @@
     function handleSubjectModeChange() {
       const mode = document.getElementById('subjectModeSelect').value;
       if (mode !== 'ALL') {
-        // Automatically offer sorting by that subject if user hasn't picked total
         document.getElementById('sortBySelect').value = mode;
       }
       renderTable();
@@ -1118,7 +1238,6 @@
         toggleSortDir();
       } else {
         sortSelect.value = colKey;
-        // Default descending for marks/totals, ascending for text/grades
         sortDir = (colKey === 'name' || colKey === 'adm' || colKey === 'div' || colKey === 'totalGrade') ? 'asc' : 'desc';
         updateSortDirUI();
         renderTable();
@@ -1152,12 +1271,10 @@
     }
 
     // =========================================================================
-    // 9. SAMPLE DATA GENERATOR, RESET, EXPORT CSV & MODALS
+    // 9. SAMPLE DATA GENERATOR, RESET, EXPORT PDF & MODALS
     // =========================================================================
     function generateSampleMarks() {
-      // Deterministic realistic distribution across all 182 students
       STUDENTS.forEach((st, idx) => {
-        // Create student ability factor between 0.35 and 0.98
         const baseSkill = 0.42 + ((idx * 37) % 57) / 100;
         const rec = {};
         SUBJECTS.forEach((sub, sIdx) => {
@@ -1167,36 +1284,35 @@
         });
         marksData[st.id] = rec;
       });
-      saveMarksToStorage();
+      pushFullDatasetToFirebase();
       renderTable();
-      showToast('Sample marks loaded for all 182 students!');
+      showToast('Sample marks loaded & synced to Firebase!');
     }
 
     function clearAllMarks() {
       marksData = {};
-      saveMarksToStorage();
+      pushFullDatasetToFirebase();
       renderTable();
-      showToast('All marks cleared.');
+      showToast('All marks cleared & synced.');
     }
 
     function getPdfGradeColor(grade) {
       switch (grade) {
-        case 'A+': return [5, 150, 105];   // Emerald
-        case 'A':  return [13, 148, 136];  // Teal
-        case 'B+': return [37, 99, 235];   // Blue
-        case 'B':  return [79, 70, 229];   // Indigo
-        case 'C+': return [217, 119, 6];   // Amber
-        case 'C':  return [234, 88, 12];   // Orange
-        case 'D+': return [225, 29, 72];   // Rose
-        case 'D':  return [220, 38, 38];   // Red
-        case 'E':  return [153, 27, 27];   // Dark Red
-        case 'AB': return [100, 116, 139]; // Slate
+        case 'A+': return [5, 150, 105];
+        case 'A':  return [13, 148, 136];
+        case 'B+': return [37, 99, 235];
+        case 'B':  return [79, 70, 229];
+        case 'C+': return [217, 119, 6];
+        case 'C':  return [234, 88, 12];
+        case 'D+': return [225, 29, 72];
+        case 'D':  return [220, 38, 38];
+        case 'E':  return [153, 27, 27];
+        case 'AB': return [100, 116, 139];
         default:   return [148, 163, 184];
       }
     }
 
     function exportPDF() {
-      // Fallback to clean browser Print-to-PDF if jsPDF CDN failed to load offline
       if (!window.jspdf || !window.jspdf.jsPDF) {
         showToast('Opening Print-to-PDF dialog...');
         window.print();
@@ -1225,7 +1341,6 @@
         ? 'All Subjects (10 Subjects — Max 520)'
         : `${visibleSubjects[0].fullLabel} (Max: ${visibleSubjects[0].max})`;
 
-      // Compute summary metrics for header
       let enteredStudents = 0;
       let sumObtained = 0;
       let sumMaxPossible = 0;
@@ -1253,8 +1368,7 @@
       const avgPctText = sumMaxPossible > 0 ? `${((sumObtained / sumMaxPossible) * 100).toFixed(1)}%` : '—';
       const todayStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 
-      // Header Banner Block
-      doc.setFillColor(30, 27, 75); // Deep Indigo
+      doc.setFillColor(30, 27, 75);
       doc.rect(10, 8, 277, 20, 'F');
 
       doc.setTextColor(255, 255, 255);
@@ -1271,7 +1385,6 @@
         23
       );
 
-      // Summary Info Strip below Banner
       doc.setFillColor(241, 245, 249);
       doc.setDrawColor(203, 213, 225);
       doc.rect(10, 28, 277, 8, 'FD');
@@ -1285,7 +1398,6 @@
         33.2
       );
 
-      // Build Table Columns & Rows
       const headRow = [
         { content: '#', styles: { halign: 'center' } },
         { content: 'Adm No', styles: { halign: 'center' } },
@@ -1306,7 +1418,6 @@
         { content: 'Total\nGrade', styles: { halign: 'center', fillColor: [49, 46, 129] } }
       );
 
-      // Keep track of grade strings per cell for custom color styling
       const cellGradeMap = {};
 
       const bodyRows = students.map((st, idx) => {
@@ -1351,7 +1462,6 @@
 
       const isAllSubjects = subjectMode === 'ALL';
 
-      // Column width tuning so all 10 subjects fit cleanly on A4 Landscape (277mm printable width)
       const columnStyles = {
         0: { cellWidth: 7, halign: 'center' },
         1: { cellWidth: 13, halign: 'center', fontStyle: 'bold' },
@@ -1485,24 +1595,62 @@
       renderTable();
     });
   </script>
+
+  <!-- Firebase Realtime Database Sync Module -->
   <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-  import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-analytics.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-analytics.js";
+    import {
+      getDatabase,
+      ref,
+      set,
+      onValue
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyD-JWFURVPLZ7SI3Fp8HGzz9j7pHHbMsKJO",
-    authDomain: "mark-sheet-776d3.firebaseapp.com",
-    projectId: "mark-sheet-776d3",
-    storageBucket: "mark-sheet-776d3.firebasestorage.app",
-    messagingSenderId: "756716331996",
-    appId: "1:756716331996:web:5fccc8e7d56373f3a9e519",
-    measurementId: "G-N94MBPGEFK"
-  };
+    const firebaseConfig = {
+      apiKey: "AIzaSyD-JWFURVPLZ7SI3Fp8HGzz9j7pHHbMsKJO",
+      authDomain: "mark-sheet-776d3.firebaseapp.com",
+      databaseURL: "https://mark-sheet-776d3-default-rtdb.firebaseio.com",
+      projectId: "mark-sheet-776d3",
+      storageBucket: "mark-sheet-776d3.firebasestorage.app",
+      messagingSenderId: "756716331996",
+      appId: "1:756716331996:web:5fccc8e7d56373f3a9e519",
+      measurementId: "G-N94MBPGEFK"
+    };
 
-  const app = initializeApp(firebaseConfig);
-  const analytics = getAnalytics(app);
-</script>
+    const app = initializeApp(firebaseConfig);
+    try { getAnalytics(app); } catch (_) {}
 
+    const db = getDatabase(app);
+    const marksRootRef = ref(db, "sslc_2026_27_second_term_marks_v1");
+
+    // Push a single subject cell update so concurrent editors don't overwrite unrelated fields
+    window.firebaseSyncCell = function (sid, subKey, val) {
+      const cellRef = ref(db, `sslc_2026_27_second_term_marks_v1/${sid}/${subKey}`);
+      return set(cellRef, val);
+    };
+
+    // Push entire marks object (used for Reset / Sample Data)
+    window.firebaseSyncFull = function (fullData) {
+      return set(marksRootRef, fullData || {});
+    };
+
+    // Real-time listener for changes made by any user
+    onValue(
+      marksRootRef,
+      (snapshot) => {
+        const data = snapshot.exists() ? snapshot.val() : {};
+        if (typeof window.onRemoteMarksUpdated === "function") {
+          window.onRemoteMarksUpdated(data);
+        }
+      },
+      (error) => {
+        console.error("Firebase onValue error:", error);
+        if (typeof setSyncStatus === "function") {
+          setSyncStatus("error", "Check DB Rules");
+        }
+      }
+    );
+  </script>
 </body>
 </html>
-
